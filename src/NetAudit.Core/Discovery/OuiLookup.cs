@@ -35,11 +35,14 @@ public sealed class OuiLookup
         }
     }
 
-    /// <summary>Vendor name, a note for randomised MACs, or null when the OUI is unknown.</summary>
+    /// <summary>Returned by <see cref="Lookup"/> instead of a vendor for locally administered MACs.</summary>
+    public const string RandomisedMac = "(randomised MAC)";
+
+    /// <summary>Vendor name, <see cref="RandomisedMac"/>, or null when the OUI is unknown.</summary>
     public string? Lookup(string? normalizedMac)
     {
         if (normalizedMac is null) return null;
-        if (MacAddress.IsLocallyAdministered(normalizedMac)) return "(randomised MAC)";
+        if (MacAddress.IsLocallyAdministered(normalizedMac)) return RandomisedMac;
         return _table.GetValueOrDefault(normalizedMac[..8]);
     }
 }

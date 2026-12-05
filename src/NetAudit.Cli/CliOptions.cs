@@ -11,16 +11,14 @@ public sealed class CliOptions
 
     public required CidrRange Range { get; init; }
     public IReadOnlyList<int> Ports { get; init; } = ServiceCatalog.CommonPorts;
-    public int TimeoutMs { get; init; } = 800;
-    public int Concurrency { get; init; } = 256;
+    public int TimeoutMs { get; init; } = ScanOptions.DefaultConnectTimeoutMs;
+    public int Concurrency { get; init; } = ScanOptions.DefaultMaxConcurrency;
     public string? BaselinePath { get; init; }
     public string? SavePath { get; init; }
     public string? HtmlPath { get; init; }
     public string? OuiPath { get; init; }
-    public bool Authorized { get; init; }
-    public int MaxHosts { get; init; } = DefaultMaxHosts;
 
-    public const string Usage = """
+    public static readonly string Usage = $"""
         netaudit - inventory and security audit for a network you are allowed to scan
 
         Usage:
@@ -31,13 +29,13 @@ public sealed class CliOptions
 
         Options:
           --ports <spec>          "common" (default), "22,80,443" or "1-1024"
-          --timeout <ms>          connect timeout per probe (default 800)
-          --concurrency <n>       simultaneous connections (default 256)
+          --timeout <ms>          connect timeout per probe (default {ScanOptions.DefaultConnectTimeoutMs})
+          --concurrency <n>       simultaneous connections (default {ScanOptions.DefaultMaxConcurrency})
           --baseline <file>       compare with an earlier inventory (JSON) to detect changes
           --save <file>           write this scan as JSON (use it as the next baseline)
           --html <file>           write a standalone HTML report
           --oui <file>            CSV with "AABBCC,Vendor" lines for MAC vendor lookup
-          --max-hosts <n>         refuse ranges larger than this (default 1024)
+          --max-hosts <n>         refuse ranges larger than this (default {DefaultMaxHosts})
           --i-am-authorized       required for ranges outside private address space
 
         Exit codes: 0 = done, 1 = bad usage or error, 2 = high-severity findings.
@@ -51,7 +49,9 @@ public sealed class CliOptions
             throw new UsageException($"'{args[1]}' is not a valid IPv4 network (example: 192.168.1.0/24).");
 
         IReadOnlyList<int> ports = ServiceCatalog.CommonPorts;
-        int timeout = 800, concurrency = 256, maxHosts = DefaultMaxHosts;
+        int timeout = ScanOptions.DefaultConnectTimeoutMs;
+        int concurrency = ScanOptions.DefaultMaxConcurrency;
+        int maxHosts = DefaultMaxHosts;
         string? baseline = null, save = null, html = null, oui = null;
         var authorized = false;
 
@@ -91,7 +91,6 @@ public sealed class CliOptions
         {
             Range = range, Ports = ports, TimeoutMs = timeout, Concurrency = concurrency,
             BaselinePath = baseline, SavePath = save, HtmlPath = html, OuiPath = oui,
-            Authorized = authorized, MaxHosts = maxHosts,
         };
     }
 

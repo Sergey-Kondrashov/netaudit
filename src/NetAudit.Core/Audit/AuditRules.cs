@@ -1,3 +1,4 @@
+using NetAudit.Core.Discovery;
 using NetAudit.Core.Model;
 
 namespace NetAudit.Core.Audit;
@@ -115,7 +116,7 @@ public sealed class UnidentifiedDeviceRule : PerHostRule
     protected override IEnumerable<Finding> EvaluateHost(Host host)
     {
         var hasName = !string.IsNullOrEmpty(host.Hostname);
-        var knownVendor = !string.IsNullOrEmpty(host.Vendor) && host.Vendor != "(randomised MAC)";
+        var knownVendor = !string.IsNullOrEmpty(host.Vendor) && host.Vendor != OuiLookup.RandomisedMac;
         if (!hasName && !knownVendor)
             yield return new(Severity.Info, Id, host.Ip, "Device cannot be identified (no hostname, unknown vendor)",
                 "Find out what this is and record an owner for it in your asset list.");

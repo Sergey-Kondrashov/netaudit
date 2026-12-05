@@ -5,11 +5,14 @@ namespace NetAudit.Core.Scanning;
 
 public sealed class ScanOptions
 {
+    public const int DefaultConnectTimeoutMs = 800;
+    public const int DefaultMaxConcurrency = 256;
+
     public IReadOnlyList<int> Ports { get; init; } = ServiceCatalog.CommonPorts;
-    public TimeSpan ConnectTimeout { get; init; } = TimeSpan.FromMilliseconds(800);
+    public TimeSpan ConnectTimeout { get; init; } = TimeSpan.FromMilliseconds(DefaultConnectTimeoutMs);
     public TimeSpan BannerTimeout { get; init; } = TimeSpan.FromMilliseconds(1200);
     /// <summary>Upper bound for simultaneous connection attempts across the whole scan.</summary>
-    public int MaxConcurrency { get; init; } = 256;
+    public int MaxConcurrency { get; init; } = DefaultMaxConcurrency;
 }
 
 public sealed class PortScanner

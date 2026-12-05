@@ -21,7 +21,7 @@ public sealed class NetworkScanner
     {
         progress?.Report($"Discovering live hosts in {range} ({range.HostCount} addresses)...");
         var discovery = new HostDiscovery(_options.ConnectTimeout, _options.MaxConcurrency);
-        var alive = await discovery.FindAliveAsync(range.Hosts(), null, ct).ConfigureAwait(false);
+        var alive = await discovery.FindAliveAsync(range.Hosts(), ct).ConfigureAwait(false);
         progress?.Report($"{alive.Count} host(s) answered.");
 
         // Pinging filled the ARP cache, so read it now, once, for all hosts.

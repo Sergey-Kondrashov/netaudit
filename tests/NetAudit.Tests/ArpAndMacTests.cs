@@ -62,7 +62,7 @@ public class ArpAndMacTests
     {
         var oui = new OuiLookup();
         Assert.Equal("VMware", oui.Lookup("00:50:56:AA:BB:CC"));
-        Assert.Equal("(randomised MAC)", oui.Lookup("DA:A1:19:00:00:01")); // 0xDA has the local bit set
+        Assert.Equal(OuiLookup.RandomisedMac, oui.Lookup("DA:A1:19:00:00:01")); // 0xDA has the local bit set
         Assert.Null(oui.Lookup("00:11:22:33:44:55"));
         Assert.Null(oui.Lookup(null));
     }

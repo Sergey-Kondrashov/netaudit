@@ -22,7 +22,7 @@ public sealed class HostDiscovery
     }
 
     public async Task<List<IPAddress>> FindAliveAsync(
-        IEnumerable<IPAddress> candidates, Action<int>? onChecked, CancellationToken ct)
+        IEnumerable<IPAddress> candidates, CancellationToken ct)
     {
         var tasks = candidates.Select(async ip =>
         {
@@ -34,7 +34,6 @@ public sealed class HostDiscovery
             finally
             {
                 _slots.Release();
-                onChecked?.Invoke(1);
             }
         }).ToList();
 
@@ -44,7 +43,7 @@ public sealed class HostDiscovery
 
     private async Task<bool> IsAliveAsync(IPAddress ip, CancellationToken ct)
     {
-        if (await PingAsync(ip).ConfigureAwait(false)) return true;
+        if (await PingAsync(ip, ct).ConfigureAwait(false)) return true;
 
         foreach (var port in ProbePorts)
         {
@@ -55,12 +54,12 @@ public sealed class HostDiscovery
         return false;
     }
 
-    private async Task<bool> PingAsync(IPAddress ip)
+    private async Task<bool> PingAsync(IPAddress ip, CancellationToken ct)
     {
         try
         {
             using var ping = new Ping();
-            var reply = await ping.SendPingAsync(ip, _timeout).ConfigureAwait(false);
+            var reply = await ping.SendPingAsync(ip, _timeout, cancellationToken: ct).ConfigureAwait(false);
             return reply.Status == IPStatus.Success;
         }
         catch (Exception ex) when (ex is PingException or PlatformNotSupportedException or InvalidOperationException)

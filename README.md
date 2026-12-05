@@ -95,7 +95,3 @@ dotnet test
 ```
 
 Layout: `src/NetAudit.Core` (library), `src/NetAudit.Cli` (command line), `tests/NetAudit.Tests` (xUnit).
-
-## License
-
-MIT
